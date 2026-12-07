@@ -15,7 +15,11 @@ enum Mat3 {
     }
 
     static func vec(_ a: [Double], _ v: [Double]) -> [Double] {
-        (0..<3).map { i in a[i * 3] * v[0] + a[i * 3 + 1] * v[1] + a[i * 3 + 2] * v[2] }
+        var result = [Double](repeating: 0, count: 3)
+        for i in 0..<3 {
+            result[i] = a[i * 3] * v[0] + a[i * 3 + 1] * v[1] + a[i * 3 + 2] * v[2]
+        }
+        return result
     }
 
     static func inv(_ m: [Double]) -> [Double]? {

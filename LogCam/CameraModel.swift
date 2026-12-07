@@ -152,6 +152,10 @@ final class CameraModel: NSObject, ObservableObject,
 
     @Published var monitorMode: MonitorMode = .rec709 { didSet { liveMonitor = Int32(monitorMode.rawValue) } }
     @Published var lutName = "None"
+
+    var rawFpsOptions: [Int] {
+        supports10BitHLG ? [12, 15, 24, 30] : [12, 15, 24]
+    }
     @Published var lutNames: [String] = []
     @Published var showZebra = false { didSet { updateOverlays() } }
     @Published var showPeaking = false { didSet { updateOverlays() } }
@@ -1129,9 +1133,6 @@ final class CameraModel: NSObject, ObservableObject,
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let stamp = Int(Date().timeIntervalSince1970)
         let url = docs.appendingPathComponent("LogCam_\(stamp)_\(profile.shortName).mov")
-        let info = "LogCam clip\nProfile: \(profile.name)\nSource: \(captureMode == .raw ? "iPhone 14-bit Bayer RAW developed in the app" : "iPhone 10-bit HLG (Rec.2020) converted to log in the app")\nEI offset: \(evOffset) stops\nResolution: \(recW)x\(recH) at \(fps) fps\nLens: \(lens.name)\n"
-        try? info.write(to: url.deletingPathExtension().appendingPathExtension("txt"), atomically: true, encoding: .utf8)
-        let audio = audioOut.recommendedAudioSettingsForAssetWriter(writingTo: .mov) as? [String: Any]
         var recW = Int(dims.width)
         var recH = Int(dims.height)
         if captureMode == .raw {
@@ -1141,6 +1142,9 @@ final class CameraModel: NSObject, ObservableObject,
             rawT0 = nil
             rawLastIdx = -1
         }
+        let info = "LogCam clip\nProfile: \(profile.name)\nSource: \(captureMode == .raw ? "iPhone 14-bit Bayer RAW developed in the app" : "iPhone 10-bit HLG (Rec.2020) converted to log in the app")\nEI offset: \(evOffset) stops\nResolution: \(recW)x\(recH) at \(fps) fps\nLens: \(lens.name)\n"
+        try? info.write(to: url.deletingPathExtension().appendingPathExtension("txt"), atomically: true, encoding: .utf8)
+        let audio = audioOut.recommendedAudioSettingsForAssetWriter(writingTo: .mov) as? [String: Any]
         let px = recW * recH
         let tiers = px >= 8_000_000 ? [100, 160, 250] : (px >= 3_000_000 ? [60, 100, 160] : [40, 70, 100])
         let mbps = tiers[min(max(quality, 0), 2)]

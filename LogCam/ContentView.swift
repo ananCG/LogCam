@@ -331,7 +331,7 @@ struct ContentView: View {
             .pickerStyle(.segmented)
             if cam.captureMode == .raw {
                 Picker("Frame rate", selection: $cam.fps) {
-                    ForEach(cam.supports10BitHLG ? [12, 15, 24, 30] : [12, 15, 24]) { Text("\($0)").tag($0) }
+                    ForEach(cam.rawFpsOptions, id: \.self) { Text("\($0)").tag($0) }
                 }
                 .pickerStyle(.segmented)
                 Text(cam.supports10BitHLG ? "RAW: up to 30 fps on this device" : "RAW: 24 fps max recommended on this device").font(.system(size: 11)).foregroundColor(.gray)
