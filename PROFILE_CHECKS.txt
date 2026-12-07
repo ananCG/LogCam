@@ -1,0 +1,24 @@
+PROFILE CURVE CHECK (shipped Metal code vs colour-science 0.4.7)
+Apple Log              max|diff|=2.78e-17  value at 18% grey=0.4883  OK
+Apple Log 2            max|diff|=2.78e-17  value at 18% grey=0.4883  OK
+S-Log3                 max|diff|=1.11e-16  value at 18% grey=0.4106  OK
+V-Log                  max|diff|=1.11e-16  value at 18% grey=0.4233  OK
+LogC4                  max|diff|=0.00e+00  value at 18% grey=0.2784  OK
+Log3G10                max|diff|=1.11e-16  value at 18% grey=0.3333  OK
+BMD Film Gen5          max|diff|=0.00e+00  value at 18% grey=0.3836  OK
+F-Log2                 max|diff|=1.11e-16  value at 18% grey=0.3910  OK
+N-Log                  max|diff|=1.11e-16  value at 18% grey=0.3637  OK
+DaVinci Intermediate   max|diff|=0.00e+00  value at 18% grey=0.3360  OK
+ACEScct                max|diff|=0.00e+00  value at 18% grey=0.4136  OK
+all curves match: True
+
+GAMUT MATRIX CHECK (Rec.2020 linear -> target gamut, shipped Metal numbers vs colour-science)
+S-Log3 / S-Gamut3.Cine     max|diff|=3.70e-07  OK
+V-Log / V-Gamut            max|diff|=5.66e-07  OK
+LogC4 / ARRI Wide Gamut 4  max|diff|=4.75e-07  OK
+Log3G10 / REDWideGamutRGB  max|diff|=6.76e-07  OK
+BMD Film Gen5 / Blackmagic Wide Gamut max|diff|=2.11e-04  OK
+DaVinci Intermediate / DaVinci Wide Gamut max|diff|=4.92e-07  OK
+ACEScct / ACEScg           max|diff|=4.69e-07  OK
+Apple Log 2 / Apple Wide Gamut not in colour-science; built from published primaries R(0.725,0.301) G(0.221,0.814) B(0.068,-0.076) D65
+Identity gamuts (no conversion needed, Rec.2020 primaries): Apple Log, F-Log2/F-Gamut, N-Log/N-Gamut

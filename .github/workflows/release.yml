@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build IPA
+        run: |
+          xcodebuild -project LogCam.xcodeproj -scheme LogCam -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/LogCam.app Payload/
+          zip -r LogCam.ipa Payload
+
+      - name: Verify IPA
+        run: |
+          unzip -l LogCam.ipa | head -20
+          echo "IPA size: $(ls -lh LogCam.ipa | awk '{print $5}')"
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: LogCam ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          body: |
+            **LogCam ${{ github.ref_name }}**
+
+            **Installation:** Download `LogCam.ipa` below, install via Sideloadly / AltStore / TrollStore with your Apple ID (free = re-sign every 7 days, paid = 1 year).
+
+            **Changes:** See [commits since last release](https://github.com/${{ github.repository }}/compare/${{ github.event.before }}...${{ github.ref }}).
+
+            **Device support:**
+            - iPhone 12 Pro Max and older: VIDEO = 8-bit SDR → log, RAW = 14-bit Bayer → 10-bit HEVC (12-24 fps)
+            - iPhone 13 Pro and newer: VIDEO = 10-bit HLG → log, RAW = 14-bit Bayer → 10-bit HEVC (up to 30 fps)
+            - All 12 log profiles work on all devices (Apple Log, Apple Log 2, S-Log3, V-Log, ARRI LogC4, RED Log3G10, BMD Gen 5, F-Log2, N-Log, DaVinci, ACEScct, HLG)
+          draft: false
+          prerelease: false
+          files: LogCam.ipa
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
